@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tarmac</title>
+<meta name="description" content="Free GPS bike computer: live speed, ride tracking, directions and ride history. No account.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#cbd6d1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tarmac">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<main id="ride" class="view on">
+  <div id="mapwrap">
+    <div id="map"></div>
+    <div id="nomap" hidden>The map can't draw on this phone. Speed and ride tracking still work.</div>
+    <div id="top">
+      <button id="where" class="pill"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Where to?</span></button>
+      <div id="nav" hidden>
+        <svg id="navicon" viewBox="0 0 24 24"></svg>
+        <div><b id="navdist"></b><span id="navtext"></span></div>
+        <button id="navend" aria-label="End directions"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <button id="gps" class="chip"><i></i><span>GPS off</span></button>
+    </div>
+    <button id="recenter" class="round" hidden aria-label="Centre on me"><svg viewBox="0 0 24 24"><path d="M12 3 5 20l7-4 7 4z"/></svg></button>
+  </div>
+
+  <section id="panel">
+    <button id="expand" aria-label="Full-screen speed"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
+    <div id="speedrow">
+      <div id="speed" aria-live="off"><span id="sInt">0</span><small id="sDec">.0</small></div>
+      <div id="side">
+        <span id="unit">km/h</span>
+        <div><em>Top</em><b id="top1">0</b></div>
+        <div><em>Average</em><b id="avg1">0</b></div>
+      </div>
+    </div>
+    <div id="stats">
+      <div><em>Distance</em><b id="dist1">0.00<u>km</u></b></div>
+      <div><em>Riding time</em><b id="time1">0:00</b></div>
+      <div id="etaCell" hidden><em>To go</em><b id="eta1"></b></div>
+      <div id="climbCell"><em>Climb</em><b id="climb1">0<u>m</u></b></div>
+    </div>
+    <div id="controls">
+      <button id="start" class="go">Start ride</button>
+      <button id="pause" class="go" hidden>Pause</button>
+      <button id="resume" class="go" hidden>Resume</button>
+      <button id="finish" class="go alt" hidden>Finish</button>
+    </div>
+  </section>
+</main>
+
+<section id="rides" class="view scroll">
+  <h1>Your rides</h1>
+  <div id="week"></div>
+  <div id="bests"></div>
+  <div id="list"></div>
+</section>
+
+<section id="detail" class="view scroll">
+  <header><button id="back" class="round"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="dname" aria-label="Ride name" maxlength="60"></header>
+  <p id="dwhen"></p>
+  <div id="dmap"></div>
+  <div id="key"></div>
+  <div id="dstats"></div>
+  <h2>Speed</h2><div id="chart"></div>
+  <h2 id="splith">Splits</h2><div id="splits"></div>
+  <div class="row"><button id="share" class="btn">Share GPX for Strava</button><button id="del" class="btn quiet">Delete ride</button></div>
+</section>
+
+<section id="settings" class="view scroll">
+  <h1>Settings</h1>
+  <label class="set"><span>Units</span><select id="setUnit"><option value="km">Kilometres</option><option value="mi">Miles</option></select></label>
+  <label class="set"><span>Appearance</span><select id="setTheme"><option value="auto">Match phone</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <label class="set"><span>Map faces the way you ride</span><input id="setHead" type="checkbox"></label>
+  <label class="set"><span>Spoken directions</span><input id="setVoice" type="checkbox"></label>
+  <label class="set"><span>Speed alert<small>Buzz and beep above this. 0 turns it off.</small></span><input id="setLimit" type="number" inputmode="numeric" min="0" max="120"></label>
+  <button id="diag" class="btn">Check my GPS</button>
+  <button id="demo" class="btn quiet">Watch a demo ride</button>
+  <p class="fine">Keep the screen on while you ride: phones cut GPS to web apps when they lock. Tarmac holds the screen awake for you. Rides are saved on this phone only. Directions send your start and destination to OpenStreetMap's free routing servers.</p>
+</section>
+
+<nav id="tabs">
+  <button data-v="ride" class="on"><svg viewBox="0 0 24 24"><path d="M4 17a8.5 8.5 0 1 1 16 0M12 14l4-5"/></svg>Ride</button>
+  <button data-v="rides"><svg viewBox="0 0 24 24"><path d="M5 19c0-6 14-4 14-9a4 4 0 0 0-8 0M5 19h.01M19 5h.01"/></svg>Rides</button>
+  <button data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>Settings</button>
+</nav>
+
+<div id="scrim" hidden></div>
+<section id="sheet" hidden role="dialog" aria-modal="true"></section>
+<div id="toast" role="status"></div>
+
+<script src="engine.js"></script>
+<script src="lib/maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
