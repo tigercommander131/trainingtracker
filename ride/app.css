@@ -65,6 +65,14 @@ body.riding #tabs{display:none}body.riding #panel{padding-bottom:calc(16px + var
 .me{width:46px;height:46px}.me svg{width:46px;height:46px;stroke:#fff;stroke-width:1.6;fill:#14181a;filter:drop-shadow(0 2px 4px #0006)}
 .pin{width:34px;height:44px}.pin svg{width:34px;height:44px;fill:#d63a2a;stroke:#fff;stroke-width:1.5}
 
+/* pocket mode: true black, so most phone screens are practically off */
+#pocket{position:fixed;inset:0;background:#000;color:#fff;z-index:30;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(90px + var(--st)) 24px calc(60px + var(--sb));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pocket>*{transition:opacity .5s}#pocket.off>*{opacity:0}
+#pocket h2{margin:0 0 14px;color:#9aa6a6}#pstat{font-size:46px}#pmsg{color:#9aa6a6;max-width:310px;margin:16px auto 0}
+#slide{position:relative;width:100%;max-width:340px;height:72px;border-radius:36px;background:#1d2225;display:grid;place-items:center;padding-left:60px;font-weight:600;color:#9aa6a6}
+#knob{position:absolute;left:6px;top:6px;width:60px;height:60px;border-radius:50%;background:#f2cf40;color:#14181a;display:grid;place-items:center}
+#pocketOn{flex:.6}
+
 /* rides */
 #week{background:#f2c230;color:#14181a;border-radius:22px;padding:18px 18px 12px}
 #week .big{font:700 72px/.85 BC,sans-serif;font-variant-numeric:tabular-nums}#week .big u{font-size:.36em}

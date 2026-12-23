@@ -1,5 +1,5 @@
 /* Keeps the app opening without reception. App files: network first. Map tiles: cached as you see them. */
-const APP = 'tarmac-app-1', MAP = 'tarmac-map-1';
+const APP = 'tarmac-app-2', MAP = 'tarmac-map-1';
 const FILES = ['./', 'app.css', 'app.js', 'engine.js', 'manifest.webmanifest', 'icon-192.png', 'lib/maplibre-gl.js', 'lib/maplibre-gl.css',
   'lib/barlow-condensed-latin-600-normal.woff2', 'lib/barlow-condensed-latin-700-normal.woff2', 'lib/barlow-latin-500-normal.woff2', 'lib/barlow-latin-600-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(APP).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));

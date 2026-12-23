@@ -91,7 +91,7 @@ function initMap() {
   try {
     const c = S.last || SYD;
     map = new maplibregl.Map({ container: 'map', center: c, zoom: S.last ? 15 : 11, attributionControl: { compact: true }, style: { version: 8, sources: {}, layers: [] }, pitchWithRotate: false });
-  } catch { map = null; $('nomap').hidden = false; $('where').hidden = true; return; }
+  } catch { map = null; $('nomap').hidden = false; return; }
   map.on('error', () => {});
   map.on('dragstart', () => { follow = false; $('recenter').hidden = !fix; });
   let hold; const cancel = () => clearTimeout(hold);
@@ -220,9 +220,9 @@ function begin() {
 }
 function mode() {
   const p = rec && rec.pausedAt != null;
-  $('start').hidden = !!rec; $('pause').hidden = !rec || p; $('resume').hidden = $('finish').hidden = !p;
+  $('start').hidden = !!rec; $('pause').hidden = $('pocketOn').hidden = !rec || p; $('resume').hidden = $('finish').hidden = !p;
   document.body.classList.toggle('riding', !!rec || !!nav); document.body.classList.toggle('navving', !!nav);
-  $('nav').hidden = !nav; $('where').hidden = !!nav || !map; $('etaCell').hidden = !nav; $('climbCell').hidden = !!nav;
+  $('nav').hidden = !nav; $('where').hidden = !!nav; $('etaCell').hidden = !nav; $('climbCell').hidden = !!nav;
   paint(); map?.resize();
 }
 $('start').onclick = begin;
@@ -242,7 +242,32 @@ $('finish').onclick = () => {
   };
   let sure = 0; $('bin').onclick = e => { if (!sure++) { e.target.textContent = 'Tap again to delete this ride'; return; } shut(false); endRide(); };
 };
-function endRide() { rec = null; DB.set('active', null).catch(() => {}); trail = []; setLine('trail', trail); if (nav) endNav(); awake(false); document.body.classList.remove('full'); mode(); if (map) map.easeTo({ pitch: 0, bearing: 0 }); }
+function endRide() { rec = null; if (pocket) pocketMode(false); DB.set('active', null).catch(() => {}); trail = []; setLine('trail', trail); if (nav) endNav(); awake(false); document.body.classList.remove('full'); mode(); if (map) map.easeTo({ pitch: 0, bearing: 0 }); }
+
+/* ---------- pocket mode: page stays awake and tracking, but black and deaf to taps ---------- */
+let pocket = false, dimT, drag = null;
+const wakeup = () => { $('pocket').classList.remove('off'); clearTimeout(dimT); dimT = setTimeout(() => $('pocket').classList.add('off'), 5000); };
+async function pocketMode(on) {
+  pocket = on; $('pocket').hidden = !on; drag = null; $('knob').style.transform = ''; clearTimeout(dimT);
+  themeMeta.content = on ? '#000000' : getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  if (!on) return camera(0);
+  $('pmsg').textContent = 'Still recording. Put it away, but don\'t press the side button.'; paint(); wakeup();
+  await awake(true);
+  if (!lock || lock.released) { $('pmsg').textContent = 'This phone won\'t let me hold the screen on. Turn off Low Power Mode, or set Auto-Lock to Never for the ride.'; wakeup(); }
+}
+$('pocketOn').onclick = () => { unlock(); pocketMode(true); };
+$('pocket').addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+$('pocket').addEventListener('pointerdown', e => {
+  const hid = $('pocket').classList.contains('off'); wakeup();
+  if (!hid && e.isPrimary && e.target.closest('#knob')) { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; $('pocket').setPointerCapture(e.pointerId); }
+});
+$('pocket').addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const max = $('slide').clientWidth - 72, x = Math.max(0, Math.min(max, e.clientX - drag.x));
+  if (Math.abs(e.clientY - drag.y) > 90) { drag = null; $('knob').style.transform = ''; return; }
+  $('knob').style.transform = `translateX(${x}px)`; drag.done = x > max * .92; wakeup();
+});
+['pointerup', 'pointercancel'].forEach(k => $('pocket').addEventListener(k, e => { if (!drag) return; const ok = drag.done && k === 'pointerup'; drag = null; $('knob').style.transform = ''; if (ok) pocketMode(false); }));
 
 let shown = '';
 function paint() {
@@ -253,6 +278,7 @@ function paint() {
   $('unit').textContent = U();
   $('top1').textContent = spd(rec?.top || 0, 1); $('avg1').textContent = spd(rec?.avg || 0, 1);
   $('dist1').innerHTML = dst(rec?.dist || 0) + `<u>${DU()}</u>`; $('time1').textContent = hms(rec?.moving || 0);
+  if (pocket) $('pstat').textContent = hms(rec?.moving || 0) + '   ' + dst(rec?.dist || 0) + ' ' + DU();
   $('climb1').innerHTML = (mi() ? Math.round((rec?.gain || 0) * 3.281) + '<u>ft</u>' : Math.round(rec?.gain || 0) + '<u>m</u>');
 }
 setInterval(() => { chip(); paint(); if (rec && Date.now() - savedAt > 3000) saveActive(); }, 1000);

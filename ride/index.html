@@ -53,6 +53,7 @@
     <div id="controls">
       <button id="start" class="go">Start ride</button>
       <button id="pause" class="go" hidden>Pause</button>
+      <button id="pocketOn" class="go alt" hidden>Pocket</button>
       <button id="resume" class="go" hidden>Resume</button>
       <button id="finish" class="go alt" hidden>Finish</button>
     </div>
@@ -86,7 +87,7 @@
   <label class="set"><span>Speed alert<small>Buzz and beep above this. 0 turns it off.</small></span><input id="setLimit" type="number" inputmode="numeric" min="0" max="120"></label>
   <button id="diag" class="btn">Check my GPS</button>
   <button id="demo" class="btn quiet">Watch a demo ride</button>
-  <p class="fine">Keep the screen on while you ride: phones cut GPS to web apps when they lock. Tarmac holds the screen awake for you. Rides are saved on this phone only. Directions send your start and destination to OpenStreetMap's free routing servers.</p>
+  <p class="fine">Riding with your phone in your pocket? Tap Pocket during a ride. The screen goes black and ignores taps while it keeps recording. Don't press the side button: phones cut GPS to web apps when they lock. Rides are saved on this phone only. Directions send your start and destination to OpenStreetMap's free routing servers.</p>
 </section>
 
 <nav id="tabs">
@@ -98,6 +99,10 @@
 <div id="scrim" hidden></div>
 <section id="sheet" hidden role="dialog" aria-modal="true"></section>
 <div id="toast" role="status"></div>
+<div id="pocket" hidden>
+  <div id="pinfo"><h2>Pocket mode</h2><b id="pstat"></b><p id="pmsg"></p></div>
+  <div id="slide"><span>Slide to unlock</span><i id="knob"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></div>
+</div>
 
 <script src="engine.js"></script>
 <script src="lib/maplibre-gl.js"></script>
